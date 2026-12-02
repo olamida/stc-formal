@@ -2,8 +2,7 @@
 
 ![ci](https://github.com/olamida/stc-formal/actions/workflows/ci.yml/badge.svg)
 
-
-Formal-methods companion to [`stc-corridors`](https://github.com/olamida/stc-corridors): **how safe is the
+Formal-methods companion to [`stc-corridors`](../stc-corridors): **how safe is the
 decentralized corridor protocol, exactly, and where does it break?** Simulation
 only, no hardware, fully reproducible.
 
@@ -11,6 +10,31 @@ only, no hardware, fully reproducible.
 asks *why*, *by how much*, and *what is the smallest failure that breaks it*.
 
 ![results](figures/fig_formal.png)
+
+## At a glance
+
+![Infographic summarising the stc-formal results](figures/infographic.png)
+
+![Animation: Animated from results/exhaustive_3x3.csv: exhaustive blackout scenarios.](figures/anim_exhaustive.gif)
+
+*Animated from results/exhaustive_3x3.csv: exhaustive blackout scenarios. Regenerate with `python experiments/make_media.py`.*
+
+## Research context
+
+**Problem.** A simulation success rate is not a safety argument. For safety-relevant autonomy (drone corridors, autonomous vehicles) a team needs to state *exactly* which communication faults break a protocol, and needs runtime monitors that judge a trace independently of what the agents believe. **Decision it informs:** how much message loss the corridor protocol can be certified against, and which failure patterns a safety layer must still cover.
+
+**Published methods this repository implements or compares.**
+* **Signal Temporal Logic** (Maler & Nickovic 2004): a deliberately tiny fragment (`Always`, `Eventually`, quantitative robustness) is implemented as a trace monitor.
+* **Exhaustive bounded enumeration** of all two-agent 3x3 instances under scripted blackouts (a finite check, not a proof).
+* A **closed-form loss model** compared against Monte Carlo; **control barrier functions** (Ames et al. 2019) are the proposed next safety layer, not implemented.
+
+**Industry tools this maps to (next steps, not used here).** STL monitoring and falsification tools (RTAMT, S-TaLiRo, Breach), protocol model checkers (UPPAAL, nuXmv, TLA+), and property-based testing (Hypothesis). They are the industrial/academic counterparts of the hand-rolled pieces here; none is used.
+
+**Open research questions.**
+* Can the exhaustive search be extended beyond two agents and 3x3 grids (symbolic/SMT encoding)?
+* Why does a one-way blackout (0 to 1) cause more collisions with sensing (624) than blacking out both directions (384)? (`results/exhaustive_3x3.csv`; not yet explained.)
+* Can the loss model be generalised beyond one crossing geometry and combined with a control-barrier safety filter?
+
 
 ## What is in here
 
@@ -51,6 +75,7 @@ This is a model of *one* geometry, not a general theorem.
 * Two-agent instances only for the exhaustive search; the loss model is for one crossing geometry.
 * Blackouts are indexed by message-draw count, which equals ticks only while both agents are active.
 * The STL fragment is deliberately tiny (no nesting, no until); it is a monitor, not a model checker.
+* **Unexplained result:** with sensing on, blacking out only the high-to-low direction (`0to1_k2`: 624 collisions) causes *more* collisions than blacking out both directions (`both_k2`: 384). I have not found the mechanism; both rows are in `results/exhaustive_3x3.csv`.
 
 ## Reproduce
 ```bash
@@ -62,21 +87,7 @@ python experiments/make_figures.py
 ```
 MIT licensed.
 
+## References
 
-## Simulated animation
-
-[![Smallest two-agent 3x3 counterexample](figures/demo_counterexample.gif)](figures/demo_counterexample.gif)
-
-*Smallest two-agent 3x3 counterexample. Regenerate with `python experiments/make_animation.py`; the frames are produced by this project's own simulator.*
-
-
-## How this connects
-
-Formal companion to [`stc-corridors`](https://github.com/olamida/stc-corridors); complements the verification work in [`rtos-sched-lab`](https://github.com/olamida/rtos-sched-lab).
-
-## Portfolio documentation
-
-- [`APP-GUIDE.md`](APP-GUIDE.md) — work executed and work still to do.
-- [`USER-GUIDE.md`](USER-GUIDE.md) — end-user manual.
-- [`PENDING-TASKS.md`](PENDING-TASKS.md) — AI session-continuity ledger.
-- [`SYSTEM-DOCUMENTATION.md`](SYSTEM-DOCUMENTATION.md) — developer/architecture reference.
+1. Maler, O. and Nickovic, D. (2004). Monitoring temporal properties of continuous signals. *FORMATS/FTRTFT 2004*, LNCS 3253. doi:10.1007/978-3-540-30206-3_12
+2. Ames, A. D., Coogan, S., Egerstedt, M., Notomista, G., Sreenath, K. and Tabuada, P. (2019). Control barrier functions: theory and applications. *European Control Conference (ECC) 2019*. arXiv:1903.11199
